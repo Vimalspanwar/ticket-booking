@@ -17,3 +17,10 @@
 - `GlobalExceptionHandler` extends `ResponseEntityExceptionHandler`, so my errors (400, 404, 409) and Spring's own (broken JSON, unknown enum value) all come back as `application/problem+json`. Validation errors list each field, for example `rows[0].seatCount`.
 - Bean Validation can't see across list items, so two rows with the same label ("A" and "a") are checked in the service and return 400. Without the check, the database's UNIQUE constraint would turn it into a 500.
 - Added springdoc-openapi 3.3.1 (the 3.x line is for Spring Boot 4). Swagger UI is at `/swagger-ui.html`.
+
+## Day 4: Register and login
+- Added Spring Security with the OAuth2 Resource Server. `POST /api/auth/register` stores a BCrypt hash and returns 409 for a taken email; `POST /api/auth/login` returns an HS256 JWT valid for 1 hour, with `sub` = user ID and a `roles` claim. Every other non-public endpoint now returns 401 without a valid token, and a token with a changed signature is rejected.
+- `JWT_SECRET` has no default. The app refuses to start without it, or if it isn't Base64 or is shorter than 32 bytes. Tests use a test-only key in `application-test.yml` with `@ActiveProfiles("test")`.
+- Broke: registering `"  Asha@Example.com "` returned 400, because `@Email` runs before the service trims and lowercases. Fixed by stripping the email in the record's compact constructor, which runs during JSON parsing, before validation.
+- A wrong email and a wrong password return the same 401, and an unknown email is still checked against a dummy BCrypt hash, so response times don't reveal which emails are registered.
+- Added the `Clock` bean (planned for Day 7) now, because the token service needs the current time.

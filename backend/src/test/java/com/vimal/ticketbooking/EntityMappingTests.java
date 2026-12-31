@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.test.context.ActiveProfiles;
 
 import com.vimal.ticketbooking.booking.Booking;
 import com.vimal.ticketbooking.booking.BookingSeat;
@@ -31,6 +32,7 @@ import jakarta.persistence.EntityManager;
 // created_at timestamps are exercised against a real PostgreSQL.
 @DataJpaTest
 @Import(TestcontainersConfiguration.class)
+@ActiveProfiles("test")
 class EntityMappingTests {
 
 	@Autowired

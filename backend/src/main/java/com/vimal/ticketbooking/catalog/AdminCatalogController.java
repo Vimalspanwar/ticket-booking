@@ -8,11 +8,16 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.vimal.ticketbooking.common.OpenApiConfig;
+
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
 
-// Admin-only endpoints for venues, screens and movies. Security is added on Days 4 and 5.
+// Admin endpoints for venues, screens and movies. For now any valid token is accepted;
+// Day 5 restricts /api/admin/** to the ADMIN role.
 @RestController
 @RequestMapping("/api/admin")
+@SecurityRequirement(name = OpenApiConfig.BEARER_AUTH)
 public class AdminCatalogController {
 
 	private final VenueService venueService;

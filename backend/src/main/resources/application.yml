@@ -19,3 +19,11 @@ spring:
 
 server:
   port: ${PORT:8080}
+
+app:
+  jwt:
+    # Base64-encoded HS256 key of at least 32 bytes. There is deliberately no default key:
+    # set JWT_SECRET in the IntelliJ run configuration locally and in Render in production.
+    # The app refuses to start without it.
+    secret: ${JWT_SECRET:}
+    ttl: 1h

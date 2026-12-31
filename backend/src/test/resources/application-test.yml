@@ -1,0 +1,5 @@
+# Settings for tests that use @ActiveProfiles("test").
+app:
+  jwt:
+    # Test-only key. It is public in this repo, so never use it anywhere else.
+    secret: u0/mzirnHYorYstpP7jAFWJ52w5D5VtXfpMSkgtWrlQ=
