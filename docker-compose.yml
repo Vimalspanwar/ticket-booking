@@ -1,0 +1,22 @@
+services:
+  postgres:
+    # Same major version as the Neon project (Neon's default for new projects is 18).
+    image: postgres:18
+    container_name: ticketbooking-postgres
+    environment:
+      POSTGRES_DB: ticketbooking
+      POSTGRES_USER: ticketbooking
+      POSTGRES_PASSWORD: ticketbooking   # local development only
+    ports:
+      - "5432:5432"
+    volumes:
+      # From version 18 the image keeps its data under /var/lib/postgresql.
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ticketbooking -d ticketbooking"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  postgres-data:

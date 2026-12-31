@@ -1,0 +1,15 @@
+# Local secrets
+.env
+.env.*
+
+# Kiro settings (kept local)
+.kiro/
+
+# IDEs
+.idea/
+.vscode/
+*.iml
+
+# OS files
+.DS_Store
+Thumbs.db
