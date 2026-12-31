@@ -13,6 +13,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
+import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
 // Turns exceptions into ProblemDetail (RFC 9457) JSON responses.
@@ -55,6 +56,23 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 			.toList();
 
 		ProblemDetail body = problem(HttpStatus.BAD_REQUEST, "Invalid request", "One or more fields are invalid.");
+		body.setProperty("errors", errors);
+		return handleExceptionInternal(ex, body, headers, status, request);
+	}
+
+	// Constraint failures on query or path parameters, for example size=500 when the maximum is 50.
+	@Override
+	protected ResponseEntity<Object> handleHandlerMethodValidationException(HandlerMethodValidationException ex,
+			HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+		List<FieldError> errors = ex.getParameterValidationResults()
+			.stream()
+			.flatMap(result -> result.getResolvableErrors()
+				.stream()
+				.map(error -> new FieldError(result.getMethodParameter().getParameterName(), error.getDefaultMessage())))
+			.sorted(Comparator.comparing(FieldError::field))
+			.toList();
+
+		ProblemDetail body = problem(HttpStatus.BAD_REQUEST, "Invalid request", "One or more parameters are invalid.");
 		body.setProperty("errors", errors);
 		return handleExceptionInternal(ex, body, headers, status, request);
 	}

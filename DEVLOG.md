@@ -31,3 +31,10 @@
 - `GET /api/users/me` reads the user ID from the token's `sub` claim, which the security filters have already verified.
 - CORS allows `http://localhost:5173` and `FRONTEND_URL`. A trailing slash in `FRONTEND_URL` is stripped, because browsers send the origin without one and it would never match. Checked with preflight requests: both origins are allowed, any other gets 403.
 - Nothing broke today.
+
+## Day 6: Shows
+- `POST /api/admin/shows` checks that the movie and screen exist, sets `end_time` = start + duration + 15 minutes for cleaning, and returns 409 if another show on the screen overlaps (`aStart < bEnd && bStart < aEnd`; shows that only touch are allowed). The screen row is locked (`SELECT ... FOR NO KEY UPDATE`) during the check, so two admins can't create overlapping shows at the same moment.
+- The show's seats go in with one `INSERT INTO show_seats ... SELECT ... FROM seats` statement: 96 rows (72 REGULAR at ₹200, 24 PREMIUM at ₹350) from one SQL statement, instead of 96 inserts.
+- `GET /api/shows` returns upcoming shows, earliest first, filtered by city, IST date and movie, in a `PageResponse`. The IST date becomes a UTC range: 12 Jan IST is 11 Jan 18:30 UTC to 12 Jan 18:30 UTC.
+- Broke: the list failed with `could not determine data type of parameter $2`. The query had `:to is null` for an optional end date, and the PostgreSQL driver sends timestamps without a type, so PostgreSQL couldn't type a parameter that is only compared with NULL. Fixed by always passing an end date (`9999-12-31` when no date is given).
+- N+1, measured with `logging.level.org.hibernate.SQL=DEBUG`, each show with a different movie: the plain query ran 5 SQL statements for 2 shows and 25 for 20 (1 for the list, then one for each show's movie, plus each screen and venue). With `JOIN FETCH` for movie, screen and venue: 1 statement for 2 shows and 1 for 20. Paging adds a separate count query when there is more than one page.
