@@ -27,3 +27,13 @@ app:
     # The app refuses to start without it.
     secret: ${JWT_SECRET:}
     ttl: 1h
+
+  # Created at startup if both are set and the account doesn't exist yet. Never hard-code them.
+  admin:
+    email: ${ADMIN_EMAIL:}
+    password: ${ADMIN_PASSWORD:}
+
+  # Origins allowed to call the API from a browser: the Vite dev server, plus the deployed
+  # frontend from FRONTEND_URL (exact https origin, no trailing slash).
+  cors:
+    allowed-origins: http://localhost:5173,${FRONTEND_URL:}

@@ -24,3 +24,10 @@
 - Broke: registering `"  Asha@Example.com "` returned 400, because `@Email` runs before the service trims and lowercases. Fixed by stripping the email in the record's compact constructor, which runs during JSON parsing, before validation.
 - A wrong email and a wrong password return the same 401, and an unknown email is still checked against a dummy BCrypt hash, so response times don't reveal which emails are registered.
 - Added the `Clock` bean (planned for Day 7) now, because the token service needs the current time.
+
+## Day 5: Roles, admin account, CORS
+- A `JwtAuthenticationConverter` turns the token's `roles` claim into `ROLE_USER` / `ROLE_ADMIN`; by default Spring only reads `scope`. `/api/admin/**` needs `hasRole("ADMIN")`. Checked: no token gives 401, a USER token 403, the ADMIN token 201.
+- The admin account is created at startup from `ADMIN_EMAIL` and `ADMIN_PASSWORD`. Neither set: skipped. Only one set: the app refuses to start. Account already exists: left unchanged. The password is never logged. Register can only create USER accounts.
+- `GET /api/users/me` reads the user ID from the token's `sub` claim, which the security filters have already verified.
+- CORS allows `http://localhost:5173` and `FRONTEND_URL`. A trailing slash in `FRONTEND_URL` is stripped, because browsers send the origin without one and it would never match. Checked with preflight requests: both origins are allowed, any other gets 403.
+- Nothing broke today.

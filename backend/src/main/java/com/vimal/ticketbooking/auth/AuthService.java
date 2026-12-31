@@ -63,6 +63,21 @@ public class AuthService {
 		}
 	}
 
+	// Used at startup. Returns false if an account with this email already exists; its password
+	// and role are left unchanged.
+	@Transactional
+	public boolean createAdminIfMissing(String email, String password) {
+		String normalizedEmail = normalizeEmail(email);
+		if (userRepository.existsByEmail(normalizedEmail)) {
+			return false;
+		}
+		if (password.length() < 8 || password.getBytes(StandardCharsets.UTF_8).length > BCRYPT_MAX_BYTES) {
+			throw new IllegalStateException("ADMIN_PASSWORD must be 8 to " + BCRYPT_MAX_BYTES + " bytes long.");
+		}
+		userRepository.save(new User("Admin", normalizedEmail, passwordEncoder.encode(password), Role.ADMIN));
+		return true;
+	}
+
 	// A wrong email and a wrong password get the same error, so attackers can't find out
 	// which emails are registered.
 	@Transactional(readOnly = true)
