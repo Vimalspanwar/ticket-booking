@@ -1,5 +1,6 @@
 package com.vimal.ticketbooking.show;
 
+import java.util.Collection;
 import java.util.List;
 
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -20,6 +21,17 @@ public interface ShowSeatRepository extends JpaRepository<ShowSeat, Long> {
 			 order by s.rowLabel, s.seatNumber
 			""")
 	List<SeatMapRow> findSeatMap(@Param("showId") Long showId);
+
+	// The requested seats of one show, with their seat (row and number) loaded.
+	// IDs that belong to another show are simply not returned.
+	@Query("""
+			select ss from ShowSeat ss
+			  join fetch ss.seat s
+			 where ss.show.id = :showId
+			   and ss.id in :showSeatIds
+			 order by s.rowLabel, s.seatNumber
+			""")
+	List<ShowSeat> findAllForShow(@Param("showId") Long showId, @Param("showSeatIds") Collection<Long> showSeatIds);
 
 	// Copies every seat of the screen into show_seats with one statement, instead of one
 	// INSERT per seat. Returns the number of rows inserted.

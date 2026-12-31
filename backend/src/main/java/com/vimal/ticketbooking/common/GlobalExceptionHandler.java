@@ -29,7 +29,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
 	@ExceptionHandler(ConflictException.class)
 	ProblemDetail handleConflict(ConflictException ex) {
-		return problem(HttpStatus.CONFLICT, "Conflict", ex.getMessage());
+		return problem(HttpStatus.CONFLICT, ex.getTitle(), ex.getMessage());
 	}
 
 	@ExceptionHandler(BadRequestException.class)

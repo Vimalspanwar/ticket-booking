@@ -86,6 +86,13 @@ public class ShowSeat {
 		return holdExpiresAt;
 	}
 
+	// Holds this seat for a pending booking until expiresAt.
+	public void hold(Booking booking, Instant expiresAt) {
+		this.status = ShowSeatStatus.HELD;
+		this.booking = booking;
+		this.holdExpiresAt = expiresAt;
+	}
+
 	// The status users should see right now. A hold that has run out counts as AVAILABLE even
 	// before the cleanup job releases it, so correctness never depends on the job running on time.
 	public static ShowSeatStatus effectiveStatus(ShowSeatStatus status, Instant holdExpiresAt, Instant now) {

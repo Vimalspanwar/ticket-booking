@@ -44,3 +44,9 @@
 - A HELD seat whose `hold_expires_at` has passed is returned as AVAILABLE, checked against the `Clock` at read time. Checked by setting seats by hand: A1 held with an expired hold showed AVAILABLE, A2 held with 9 minutes left showed HELD, A3 showed BOOKED.
 - Catch-up: no code calls `Instant.now()`; everything asks the `Clock` bean (added on Day 4). Started the README with headings only.
 - Nothing broke today.
+
+## Day 8: The naive hold, and the bug
+- `POST /api/bookings` holds 1 to 10 seats for 10 minutes and returns 201 with a `Location` header. This first version checks in Java that every seat is AVAILABLE, then creates the booking and sets the seats to HELD. Taken seats return 409 "Seats unavailable"; duplicate or foreign seat IDs return 400; an unknown show returns 404.
+- `SeatHoldConcurrencyTests`: 50 users, 50 threads released together by a `CountDownLatch`, all holding the same seat against a real PostgreSQL. Expected exactly 1 success. Got **10 successes and 40 "seat unavailable"**: ten bookings now each think they hold one seat.
+- Why 10: that is Hikari's default connection pool size, so only 10 transactions run at once. All 10 read the seat as AVAILABLE before any of them committed. Their UPDATEs then ran one after another (PostgreSQL makes each wait for the row lock), but the UPDATE has no condition on the status, so each one overwrote the previous hold. The other 40 threads were still waiting for a connection; by the time they got one, the seat was HELD and the Java check failed. With the pool at 20 the test got 20 winners, and at 30, 30.
+- The root cause is check-then-act: under READ COMMITTED, reading a row doesn't lock it, so the check and the update aren't one step. The test fails on purpose; Day 9 fixes the hold.
