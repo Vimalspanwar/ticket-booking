@@ -1,0 +1,6 @@
+package com.vimal.ticketbooking.booking;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface BookingRepository extends JpaRepository<Booking, Long> {
+}
