@@ -38,3 +38,9 @@
 - `GET /api/shows` returns upcoming shows, earliest first, filtered by city, IST date and movie, in a `PageResponse`. The IST date becomes a UTC range: 12 Jan IST is 11 Jan 18:30 UTC to 12 Jan 18:30 UTC.
 - Broke: the list failed with `could not determine data type of parameter $2`. The query had `:to is null` for an optional end date, and the PostgreSQL driver sends timestamps without a type, so PostgreSQL couldn't type a parameter that is only compared with NULL. Fixed by always passing an end date (`9999-12-31` when no date is given).
 - N+1, measured with `logging.level.org.hibernate.SQL=DEBUG`, each show with a different movie: the plain query ran 5 SQL statements for 2 shows and 25 for 20 (1 for the list, then one for each show's movie, plus each screen and venue). With `JOIN FETCH` for movie, screen and venue: 1 statement for 2 shows and 1 for 20. Paging adds a separate count query when there is more than one page.
+
+## Day 7: Seat map and catch-up
+- `GET /api/shows/{showId}/seats` returns every seat with `showSeatId`, row, number, type, price and status, from one query that joins `show_seats` to `seats` and selects only those columns into a record. Ordered by row and number, so rows created as H, G, A...F still come back A to H.
+- A HELD seat whose `hold_expires_at` has passed is returned as AVAILABLE, checked against the `Clock` at read time. Checked by setting seats by hand: A1 held with an expired hold showed AVAILABLE, A2 held with 9 minutes left showed HELD, A3 showed BOOKED.
+- Catch-up: no code calls `Instant.now()`; everything asks the `Clock` bean (added on Day 4). Started the README with headings only.
+- Nothing broke today.

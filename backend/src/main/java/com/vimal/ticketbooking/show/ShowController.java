@@ -1,6 +1,7 @@
 package com.vimal.ticketbooking.show;
 
 import java.time.LocalDate;
+import java.util.List;
 
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -37,6 +38,12 @@ public class ShowController {
 	@GetMapping("/{showId}")
 	public ShowResponse getShow(@PathVariable Long showId) {
 		return showService.getShow(showId);
+	}
+
+	// The seat map: every seat with its price and current status.
+	@GetMapping("/{showId}/seats")
+	public List<SeatResponse> getSeatMap(@PathVariable Long showId) {
+		return showService.getSeatMap(showId);
 	}
 
 }

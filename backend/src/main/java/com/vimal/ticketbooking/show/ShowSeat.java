@@ -86,4 +86,13 @@ public class ShowSeat {
 		return holdExpiresAt;
 	}
 
+	// The status users should see right now. A hold that has run out counts as AVAILABLE even
+	// before the cleanup job releases it, so correctness never depends on the job running on time.
+	public static ShowSeatStatus effectiveStatus(ShowSeatStatus status, Instant holdExpiresAt, Instant now) {
+		if (status == ShowSeatStatus.HELD && holdExpiresAt != null && holdExpiresAt.isBefore(now)) {
+			return ShowSeatStatus.AVAILABLE;
+		}
+		return status;
+	}
+
 }

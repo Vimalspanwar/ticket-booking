@@ -5,6 +5,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.List;
 
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
@@ -93,6 +94,22 @@ public class ShowService {
 		return PageResponse.from(
 				showRepository.findUpcoming(from, to, cityFilter, movieId, PageRequest.of(page, size)),
 				ShowResponse::from);
+	}
+
+	// Every seat of the show, ordered by row and number, with expired holds shown as AVAILABLE.
+	@Transactional(readOnly = true)
+	public List<SeatResponse> getSeatMap(Long showId) {
+		List<SeatMapRow> rows = showSeatRepository.findSeatMap(showId);
+		// Every show has seats, so an empty result means the show doesn't exist.
+		if (rows.isEmpty() && !showRepository.existsById(showId)) {
+			throw new NotFoundException("Show " + showId + " was not found.");
+		}
+
+		Instant now = clock.instant();
+		return rows.stream()
+			.map(row -> new SeatResponse(row.showSeatId(), row.rowLabel(), row.seatNumber(), row.seatType(),
+					row.pricePaise(), ShowSeat.effectiveStatus(row.status(), row.holdExpiresAt(), now)))
+			.toList();
 	}
 
 	@Transactional(readOnly = true)
