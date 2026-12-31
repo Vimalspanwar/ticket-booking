@@ -11,3 +11,9 @@
 - Every `@ManyToOne` is LAZY, enums are stored as strings, IDs use IDENTITY, timestamps are `Instant`, and `created_at` is set by `@CreationTimestamp`, because an entity that sends NULL skips the database default and fails the insert.
 - Hibernate's `validate` passed on the first run. It only compares tables, columns and types, so `EntityMappingTests` also inserts one row into every table and reads it back. That covers NOT NULL, the CHECK constraints and the enum names.
 - Entities have a protected no-argument constructor for JPA, a public constructor for the required fields, and getters. Setters come later, when a feature actually changes a field.
+
+## Day 3: Admin APIs for venues, screens and movies
+- Added `POST /api/admin/venues`, `POST /api/admin/venues/{venueId}/screens`, `POST /api/admin/movies` and `GET /api/cities`, with request and response DTOs as records. Creating a screen saves the screen and all its seats in one transaction; an 8 x 12 layout gave 96 rows in `seats`.
+- `GlobalExceptionHandler` extends `ResponseEntityExceptionHandler`, so my errors (400, 404, 409) and Spring's own (broken JSON, unknown enum value) all come back as `application/problem+json`. Validation errors list each field, for example `rows[0].seatCount`.
+- Bean Validation can't see across list items, so two rows with the same label ("A" and "a") are checked in the service and return 400. Without the check, the database's UNIQUE constraint would turn it into a 500.
+- Added springdoc-openapi 3.3.1 (the 3.x line is for Spring Boot 4). Swagger UI is at `/swagger-ui.html`.
